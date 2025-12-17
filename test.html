@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: #f0f0f0;
+    }
+
+    .title {
+      color: blue;
+      font-size: 165%;
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .search-box {
+      background-color: white;
+      padding: 10px;
+      width: 40%;
+      margin: 20px auto;
+      border: 2px solid black;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .artist {
+      background-color: white;
+      width: 40%;
+      margin: 20px auto;
+      padding: 10px;
+      border: 2px solid black;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .rank {
+      background-color: white;
+      width: 40%;
+      margin: 20px auto;
+      padding: 10px;
+      border: 2px solid black;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    img {
+      max-width: 200px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class='title'>Search for your favorite artist!</div>
+
+  <div class="search-box">
+    <input type="text" id="artistName" placeholder="Enter artist name">
+    <button onclick="searchArtist()">Search</button>
+  </div>
+
+  <div class='artist' id="artistDiv">
+    Artist image and top songs will appear here.
+  </div>
+
+  <div class='rank' id="rankDiv">
+    Artist ranking will appear here.
+  </div>
+
+  <script>
+    async function searchArtist() {
+      const name = document.getElementById("artistName").value.trim();
+      if (!name) {
+        alert("Please enter an artist name");
+        return;
+      }
+
+      try {
+        const res = await fetch(`http://localhost:5000/artist?name=${encodeURIComponent(name)}`);
+        if (!res.ok) throw new Error("Network response was not ok");
+
+        const data = await res.json();
+
+        // Update artist div with image and top songs
+        document.getElementById("artistDiv").innerHTML = `
+          <h2>${data.artist}</h2>
+          <img src="${data.image}" alt="${data.artist}"><br>
+          <h3>Top Songs:</h3>
+          <ul>${data.top_tracks.map(song => `<li>${song}</li>`).join("")}</ul>
+        `;
+
+        // Update ranking div
+        document.getElementById("rankDiv").innerText = `Artist ranking: ${data.score}`;
+
+      } catch (err) {
+        console.error(err);
+        document.getElementById("artistDiv").innerHTML = "Error fetching artist data.";
+        document.getElementById("rankDiv").innerText = "";
+      }
+    }
+  </script>
+</body>
+
+</html>
